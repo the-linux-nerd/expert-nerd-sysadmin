@@ -268,6 +268,10 @@ connessione. La prima ipotesi, le sessioni di lavoro aperte in quei minuti, era 
 mezzo: **l'ora si confronta al secondo**. Il blocco dei singoli IP chiude l'episodio, non la causa: lo
 scanner ruota indirizzi, e la domanda vera è il tetto condiviso.
 
+**"Timeout was reached" del monitor non vuol dire "down".** Misurato il 30/11/2026 su una VM con apache prefork: le mail di uptime davano due siti giù per 51 secondi, ma il server rispondeva al suo `/health` ogni minuto e apache serviva fra 170 e 610 richieste al minuto. Era lentezza oltre il timeout del check ( 10 s ), causata da uno scanner: 451 richieste in 5 minuti su un sito solo. Il log di apache segna l'ora d'**inizio** della richiesta e, senza `%D` nel formato, non dice quanto è durata: la durata la dice il **registro del monitor** ( inizio, fine, "lento" ), non l'access log. E un sito che fa redirect su un altro cade con quello: due allarmi, una causa.
+
+**fail2ban sulle raffiche di 404: la soglia si simula, e i "crawler" si guardano per IP.** Stesso caso, 7 giorni di log di 110 vhost: 27.947 IP con almeno un 404/429; sopra 100 in 60 s restavano circa 580 IP, tutti scanner ( fino a 8.645 404 in un minuto ). Il massimo dei crawler veri stava sotto i 50 al minuto, ma **i "Googlebot" e "Baiduspider" più rumorosi venivano da IP di cloud generici**, non dalle reti dei motori: l'user-agent non è una prova. Gli IP nostri e la sede del cliente ( NAT di un ufficio ) arrivavano a 60-80 404 al minuto: vanno in `ignoreip`, non si alza la soglia per loro. Scelto `findtime 60, maxretry 100, bantime 3600`, con `logpath` su tutti gli `access.log` dei vhost più il catchall; il glob si legge al reload, quindi un vhost nuovo vuole un `reload` di fail2ban. Prima di attivarla: `fail2ban-regex` su un log del giorno dell'incidente.
+
 **Worker appesi: prima si guarda dove aspettano, poi si sospetta il database.** Misurato il 23/11/2026: un sito in timeout
 a 30 s col load a 0,17, e "MySQL server has gone away" 28.493 volte nel log, sembrava il database. `ss -tnp | grep apache2`
 diceva altro: 27 worker fermi in `poll` sulla 587 di un SMTP esterno. Una newsletter da 1.240 mail veniva smaltita
