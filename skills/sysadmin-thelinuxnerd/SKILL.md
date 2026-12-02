@@ -1034,6 +1034,18 @@ fa spegnere un sito vivo.
 - Una copia `mysqldump | mysql` fatta con l'admin **non basta**, se routine o viste hanno come DEFINER l'utente del cliente: sul DB nuovo quell'utente non ha diritti, e il carico si ferma a metà con `ERROR 1370 execute command denied`. Prima si contano i DEFINER ( `information_schema.routines` e `.views` ), poi si passa il dump in un `sed` che porta `cliente@%` su `cliente_dev@%`. Alla fine si confrontano tabelle, routine e trigger fra l'origine e la copia, e si legge una vista con l'utente nuovo.
 - Uno strumento che gira sia da cron sia dalle sessioni trova i suoi pezzi **per percorso** ( `dirname $(readlink -f $0)` ), non dal PATH, e si ferma se un pezzo gli ritorna vuoto. Un `va.bak.sh` lanciato con un PATH senza `/usr/local/bin` ha prodotto `<dest>/-motivo/`, senza dare errore.
 
+### Un exit 0 non dice che il lavoro è stato fatto ( 02/12/2026 )
+
+- Uno script che **salta un passo e lo dice solo in una riga di avviso** esce lo stesso con 0. Il caso:
+  `_gw.upgrade.sh` lanciato a mano da root, senza lo scavalco della guardia php ( `PHP_ROOT_OK=1` ) che
+  il cron esporta. Saltava `composer update` e le patch del database, e l'unica traccia era un
+  «ATTENZIONE» in mezzo all'output: dieci aggiornamenti dati per buoni, e il recupero è arrivato
+  solo dal notturno dopo.
+- Un lavoro lanciato a mano si lancia **con l'ambiente del cron** che lo fa di solito ( `umask`,
+  variabili esportate ): si legge lo script di cron prima di imitarlo.
+- La verifica non è l'exit, ma **le righe di esito di ogni passo** ( qui `composer update ok` e `patch
+  del database applicate` ), cercate per nome nell'output o nel log.
+
 ## 5. Accorgersene: un allarme vale quello che arriva e che viene letto
 
 ⚠ **Un controllo HTTP che sbaglia vhost dà un KO falso, e sembra un guasto del sito.** Misurato il
