@@ -94,3 +94,5 @@ l'amministratore, e solo dopo un verify OK. Prima di cancellare ( visto il 17/11
 - se fra il takeout e la cancellazione e' passato del tempo, si confronta l'archivio col disco ( numero di file, `find -newer` sull'archivio ): sul sito spento girano ancora cron, log e le sessioni Claude del progetto, e il 17/11/2026 in quattro ore erano cambiati 77 file; si rifà un archivio `finale` completo, lo si conta e solo dopo si cancella;
 - la decisione di spegnere si conferma **col nome del sito**, uno per riga: una risposta a una lista numerata si aggancia facilmente al punto sbagliato, e "probabilmente anche quest'altro" ha spento un sito in uso. Il takeout si conserva dove dice lui, con una riga nel
 README della cartella di archivio.
+
+- **Il cron del sito non sta nell archivio di config** ( web03, 09/12/2026, glistest ): `va.takeout.pull.sh` prende vhost e certificati, non `/etc/cron.*` ne i riferimenti negli script del capitano. Prima dello spegnimento: `grep -rl <sito> /etc/cron* ~/.claude/bin`, e ogni cron trovato si **sposta** nella cartella dello spegnimento, con SHA256SUMS.
