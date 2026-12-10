@@ -155,3 +155,17 @@ Visto il 17/11/2026 su un deploy con `stable/` ( produzione ) e `dev/` ( aggiorn
 - **Il dev resta un dev**: un nome suo ( `dev.DOMINIO` ), una variabile d'ambiente che lo dichiara ( `SetEnv STATUS DEV` ) e un database suo. Si verifica sul server del database con `information_schema.processlist` mentre si fanno richieste ai due nomi: ogni nome deve usare il suo utente e il suo schema.
 - **Il controllo dopo l'aggiornamento automatico vuole il DNS.** Se lo script fa `curl` su un URL del dev per decidere il rollback, finché il nome non risolve il controllo fallisce sempre: l'URL si mette solo dopo che il DNS risponde. Prima si prova con `curl --resolve NOME:80:127.0.0.1`.
 - Un vhost "solo locale" ( riga in `/etc/hosts` ) va bene per provare, non come dev: chi lavora dal suo computer non lo raggiunge.
+
+## Un divieto nel .htaccess non copre le altre strade verso lo stesso file
+
+Una `RewriteRule ... [F]` che nega `var/spool/` vale solo per le URL che la incontrano. Se un'altra
+regola gira la stessa risorsa a uno script ( p.es. `mailing/<id>/var/(.+)` → `_download.php` ), quella
+via il divieto non lo vede, e lo script serve quello che l'URL diretta nega. Il controllo va **anche
+nello script**, sul percorso scritto e su quello risolto da `realpath()`.
+
+- Per trovarle: `grep -n 'RewriteRule' .htaccess` e, per ogni regola che passa un percorso a uno
+  script, provare con curl la cartella vietata *attraverso quella regola*: deve dare 403.
+- Le sonde su script che tracciano ( aperture di mailing, statistiche ) scrivono nel database del
+  cliente: il controllo si fa prima del tracciamento, e si sonda solo dopo il fix.
+- Sugli alberi che non si aggiornano da soli ( `stable/` ) il fix si porta a mano: file nuovo e
+  `rename`, non scrittura in place, perché un hard link porterebbe la modifica anche nei backup.
