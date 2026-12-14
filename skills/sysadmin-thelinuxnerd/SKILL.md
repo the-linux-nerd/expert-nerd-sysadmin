@@ -242,6 +242,8 @@ primi quindici. La processlist ( query raggruppate, `TIME` ) dice il percorso, i
 rete; si blocca **il solo percorso costoso per quella rete** con un 429. Lì il load è sceso da 45 a 8
 in cinque minuti.
 
+**Worker apache appesi in uscita: `max_execution_time` non li ferma.** Misurato il 14/12/2026: un cron `curl` ogni minuto verso un'API di un sito, che a sua volta chiamava un servizio esterno con cURL senza `CURLOPT_TIMEOUT` ( solo `CONNECTTIMEOUT` ), è rimasto appeso dieci ore: 199 curl e ~100 worker prefork in `poll` su una sola connessione HTTPS, il padre a 300 MB, e al reload della rotazione dei log l'OOM. Il tempo passato ad aspettare un socket non conta per `max_execution_time`. Si cerca con `ps -eo etimes,args` sui cron più vecchi del loro intervallo e con `ss -tnp` raggruppato per destinazione; il rimedio è il timeout totale nella chiamata, e sul cron `curl -m`.
+
 **La memoria di un processo si misura col Pss, non con l'RSS.** Il 06/11/2026, per dimensionare
 `MaxRequestWorkers` di un apache prefork, l'RSS diceva 53 MB a processo e il Pss ( `smaps_rollup` ) 7 MB:
 il resto è memoria condivisa, contata una volta per processo. Con l'RSS il tetto sembrava 45 worker, col
