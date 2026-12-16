@@ -800,6 +800,7 @@ su una macchina che non è Debian, o senza `python3-apt`, dice KO col motivo inv
   restano aperte per sempre e si contano per pacchetto, non una per una;
 - il giro dopo sa cosa è **nuovo** ( `ultimo.json` ), e le decisioni stanno in `valutazioni.tsv`:
   `CVE` oppure `pkg:<sorgente>`, data, `mitigata | accettata | non-applicabile`, nota.
+- ⚠ **`valutazioni.tsv` è per macchina, quindi su una macchina nuova il primo giro è sempre KO**. Misurato il 16/12/2026: web03 era OK con 71 KEV valutate ( 87 righe ), mentre mysql02 e mysql03, con lo stesso Debian 10, sono partite con 21 KEV non valutate ciascuna. Il KO del primo `--esito` va riferito come lavoro da fare, non come allarme. Le valutazioni di un'altra macchina si possono usare come traccia, ma non si copiano: l'esposizione cambia da macchina a macchina ( p.es. un server MySQL non serve apache all'esterno ).
 
 **KO** se una CVE vulnerabile è nel KEV, se una nuova è urgenza `high`, se su una release supportata
 c'è una correzione non applicata, o se il giro è più vecchio di 8 ore — sempre se non valutata.
