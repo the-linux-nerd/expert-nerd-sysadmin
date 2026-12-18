@@ -815,6 +815,11 @@ Il controllo di chiusura legge solo l'esito ( `--esito` ), il giro vero lo fa il
    blocca in `modprobe.d`, una direttiva spenta ) Poi la si **aggiorna**, la si **mitiga** e la si
    scrive in `valutazioni.tsv`, o si propone all'amministratore di **accettarla**: accettare un
    rischio non lo decide il sistemista.
+   ⚠ **Una mitigazione col WAF si misura sui log ruotati, non solo sui correnti.** Misurato il
+   18/12/2026 per una CVE di mod_rewrite ( `%3F` codificato nel percorso ): zero richieste nei log
+   correnti, 121 nei ruotati, tutte sonde della CVE stessa. E una 200 a una sonda non prova una
+   lettura: si confronta con la dimensione che lo stesso sito dà a un percorso inventato ( lì
+   coincideva: era la pagina generica del router applicativo ).
 2. **Correzione disponibile e non applicata**: su una release supportata è un difetto
    dell'aggiornamento automatico, si torna alla verifica qui sopra.
 3. **Nuove**: si leggono tutte, ogni giro. È la ragione per cui il giro è frequente.
