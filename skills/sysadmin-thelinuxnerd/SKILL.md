@@ -199,6 +199,8 @@ connessioni aperte sulla porta 22 in quel momento.
 non succede"*, la domanda da farsi è **"se succedesse, verrebbe loggata?"**. Vale per i log di
 apache, di proftpd, del kernel: ognuno tace su qualcosa.
 
+⚠ **Un modulo caricato non è un modulo attivo.** Misurato il 18/12/2026: per mitigare una CVE di mod_rewrite arrivava l'ordine di aggiungere una `SecRule ... deny`. `security2` era caricato e la CRS inclusa, ma `modsecurity.conf` non esisteva ( solo `-recommended` ) e nessuno impostava `SecRuleEngine`, quindi il motore era **Off**: la regola non avrebbe bloccato niente. Il segno era nei log: 0 righe `ModSecurity` in 7 giorni su un web server esposto. Prima di affidare una mitigazione a un modulo si verifica che **agisca** ( `grep -rn SecRuleEngine`, una richiesta di prova che deve dare 403 ). Accenderlo lì voleva dire accendere la CRS su tutti i siti, quindi la mitigazione si è fatta con apache stesso: `<If "%{THE_REQUEST} =~ m#^[A-Z]+ [^?\s]*%3[fF]#"> Require all denied </If>` in `conf-available`, che si fonde dopo `.htaccess` e vince anche su un `Require all granted` del sito.
+
 ⚠ **Una DNSBL che non risponde non dice "pulito".** Misurato il 24/11/2026 su una macchina GCP:
 dal resolver dei metadati `zen.spamhaus.org` non risponde nemmeno all'indirizzo di prova
 `127.0.0.2`, perché Spamhaus rifiuta i resolver pubblici; spamcop, barracuda, psbl, uceprotect e
