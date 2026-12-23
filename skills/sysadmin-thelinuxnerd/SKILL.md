@@ -1101,6 +1101,11 @@ monitoraggio c'era e non è servito:
   parere avvisa una volta al giorno. ⚠ Prima di chiamarlo falso positivo si guarda l'access log del sito
   nei minuti del down: lì due episodi su tre erano veri ( zero richieste servite, `MaxRequestWorkers`
   pieno ), e la causa era il server, non il controllo.
+- **Un falso positivo dello scanner si esclude per hash, mai per nome o cartella.** Misurato il
+  23/12/2026: un test del framework con `shell_exec` legittimo dava 10 riscontri yara ( DodgyStrings )
+  in 12 siti, e la mail notturna ripartiva a ogni nuovo deploy. Si legge il file, poi l'md5 va in un
+  elenco di esclusi e il filtro scarta solo i riscontri con quell'md5, contandoli nel log. Se il file
+  cambia, o se un webshell prende lo stesso nome, torna a vedersi; escludere il percorso lo nasconderebbe.
 - **Costa più di quanto protegge.** AIDE puntato anche sui webroot: **dieci ore al 90% di CPU** su
   una macchina già carica. Una sorveglianza che degrada il servizio prima o poi qualcuno la spegne;
   allo strumento di sistema il perimetro di sistema.
