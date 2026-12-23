@@ -94,7 +94,12 @@ processi prefork condividono quasi tutto.
   I CMS che salvano HTML, JS o CSS nei campi la fanno scattare per forza. Si legge l'error log del
   vhost filtrando i blocchi veri ( `at ARGS` / `at REQUEST_BODY` ) e scartando il rumore degli scanner;
   si corregge con un'esclusione **mirata** al campo ( `SecRuleUpdateTargetById <id> "!ARGS:/<campo>/"`
-  nel file delle esclusioni dopo il CRS ), mai spegnendo la regola per tutti.
+  nel file delle esclusioni dopo il CRS ), mai spegnendo la regola per tutti. Se le regole sono tante
+  ( 23/12/2026: sei regole XSS e di protocollo sull'HTML di una mail ), meglio per tag e per pagina:
+  `SecRule REQUEST_FILENAME ... "phase:1,pass,nolog,chain"` + `SecRule REQUEST_METHOD "@streq POST"
+  "ctl:ruleRemoveTargetByTag=attack-xss;ARGS:<campo>"`. ⚠ Le `ctl:` agiscono solo sulle regole che
+  vengono **dopo**, quindi il file va incluso **prima** del CRS. La prova è lo stesso payload in tre
+  POST: sul campo escluso passa, su un altro campo della pagina e su un'altra pagina resta 403.
 - **Un 500 senza traccia dell'applicazione può essere ModSecurity.** Misurato il 09/11/2026 su un web
   server con mod_security2 2.9.3: 176 risposte 500 in tre ore a degli scanner, e nessuna riga nel log
   dell'applicazione. Ogni POST multipart **senza il boundary finale** prende 500 da ModSecurity prima di
